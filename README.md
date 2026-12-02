@@ -58,14 +58,30 @@ checked before they are treated as hardware work.
 
 ## Quick start
 
-FlightStack supports Python 3.11+.  The commands below assume PowerShell;
-replace the activation command on other shells.
+FlightStack supports Python 3.11+. Create and activate a virtual environment
+from the repository root using the commands for your shell.
+
+**Windows (PowerShell)**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e '.[dev]'
+```
 
+**macOS and Linux (Bash or Zsh)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+With the virtual environment active, install the development dependencies:
+
+```text
+python -m pip install -e '.[dev]'
+```
+
+```powershell
 # Original closed-loop attitude reference scenario.
 flightstack simulate --csv telemetry/reference.csv
 ```
