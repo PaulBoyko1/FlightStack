@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synthetic Replay UI Demo</title>
+  <style>
+    body { margin: 2rem auto; max-width: 36rem; padding: 0 1rem; font: 1rem/1.5 system-ui; }
+    svg { display: block; width: 100%; border: 1px solid #788695; background: #f1f5f9; }
+    label, input { display: block; }
+    input { width: 100%; margin: .5rem 0; }
+    input:focus-visible { outline: 3px solid #3740a5; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Synthetic Replay UI Demo</h1>
+    <p>Explore four abstract frames. This offline demo uses sample display
+      points only, with no connection to the simulator.</p>
+    <svg viewBox="0 0 120 60" aria-hidden="true">
+      <circle id="point" cx="20" cy="30" r="7" fill="#3740a5"></circle>
+    </svg>
+    <p id="frame-detail">Frame 1 of 4, 0.0 seconds, left</p>
+    <label for="frame">Frame</label>
+    <input id="frame" type="range" min="0" max="3" step="1" value="0"
+      aria-valuetext="Frame 1 of 4, 0.0 seconds, left" disabled>
+    <noscript><p>Enable JavaScript to move between frames.</p></noscript>
+  </main>
+  <script>
+    const frames = [
+      { seconds: 0, x: 20, y: 30, location: "left" },
+      { seconds: 0.5, x: 60, y: 14, location: "top center" },
+      { seconds: 1, x: 100, y: 30, location: "right" },
+      { seconds: 1.5, x: 60, y: 46, location: "bottom center" },
+    ];
+    const slider = document.getElementById("frame");
+    const detail = document.getElementById("frame-detail");
+    const point = document.getElementById("point");
+
+    function render() {
+      const index = Number(slider.value);
+      const { seconds, x, y, location } = frames[index];
+      const description =
+        "Frame " + (index + 1) + " of " + frames.length + ", " +
+        seconds.toFixed(1) + " seconds, " + location;
+      point.setAttribute("cx", String(x));
+      point.setAttribute("cy", String(y));
+      detail.textContent = description;
+      slider.setAttribute("aria-valuetext", description);
+    }
+
+    slider.max = String(frames.length - 1);
+    slider.addEventListener("input", render);
+    render();
+    slider.disabled = false;
+  </script>
+</body>
+</html>
