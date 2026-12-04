@@ -9,7 +9,10 @@
     svg { display: block; width: 100%; border: 1px solid #788695; background: #f1f5f9; }
     label, input { display: block; }
     input { width: 100%; margin: .5rem 0; }
-    input:focus-visible { outline: 3px solid #3740a5; outline-offset: 3px; }
+    .step-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+    button { min-height: 2.75rem; padding: .25rem .75rem; font: inherit; }
+    button[aria-disabled="true"] { border-style: dashed; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #3740a5; outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -20,10 +23,14 @@
     <svg viewBox="0 0 120 60" aria-hidden="true">
       <circle id="point" cx="20" cy="30" r="7" fill="#3740a5"></circle>
     </svg>
-    <p id="frame-detail">Frame 1 of 4, 0.0 seconds, left</p>
+    <p id="frame-detail" role="status">Frame 1 of 4, 0.0 seconds, left</p>
     <label for="frame">Frame</label>
     <input id="frame" type="range" min="0" max="3" step="1" value="0"
       aria-valuetext="Frame 1 of 4, 0.0 seconds, left" disabled>
+    <div class="step-buttons">
+      <button id="previous" type="button" disabled>Previous frame</button>
+      <button id="next" type="button" disabled>Next frame</button>
+    </div>
     <noscript><p>Enable JavaScript to move between frames.</p></noscript>
   </main>
   <script>
@@ -37,6 +44,9 @@
     const detail = document.getElementById("frame-detail");
     const point = document.getElementById("point");
 
+    const previous = document.getElementById("previous");
+    const next = document.getElementById("next");
+
     function render() {
       const index = Number(slider.value);
       const { seconds, x, y, location } = frames[index];
@@ -47,12 +57,26 @@
       point.setAttribute("cy", String(y));
       detail.textContent = description;
       slider.setAttribute("aria-valuetext", description);
+      previous.setAttribute("aria-disabled", String(index === 0));
+      next.setAttribute("aria-disabled", String(index === frames.length - 1));
+    }
+
+    function step(offset) {
+      const index = Number(slider.value) + offset;
+      if (index < 0 || index >= frames.length) return;
+      slider.value = String(index);
+      render();
     }
 
     slider.max = String(frames.length - 1);
     slider.addEventListener("input", render);
     render();
+    previous.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
     slider.disabled = false;
+    // Keep focus on a step button at the bounds; step() guards activation.
+    previous.disabled = false;
+    next.disabled = false;
   </script>
 </body>
 </html>
